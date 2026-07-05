@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نموذج المتابعة المنزلية | وحدة التثقيف الصحي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#007F9F;--teal-l:#00BCD4;--teal-p:#E8F6FA;
+  --gold:#C89B1A;--gold-l:#F5CE55;
+  --dark:#0A2A3A;--gray:#4A7A90;--lgray:#C8E8F0;
+  --coral:#D9534F;--green:#2E7D32;--orange:#E65100;
+  --off:#F0F8FA;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Tajawal',sans-serif;direction:rtl;text-align:right;background:var(--off);color:var(--dark);}
+
+/* TABS */
+.tabs{display:flex;background:var(--dark);padding:0 5%;position:sticky;top:0;z-index:50;border-bottom:2px solid var(--teal);}
+.tab{padding:14px 20px;color:#9ECECE;font-size:0.9rem;font-weight:600;cursor:pointer;border:none;background:none;font-family:'Tajawal',sans-serif;transition:all 0.2s;}
+.tab.active{color:var(--gold-l);border-bottom:2px solid var(--gold-l);}
+.view{display:none;padding:24px 5%;max-width:780px;margin:0 auto;}
+.view.active{display:block;}
+
+/* ── SHARED ── */
+.form-header{background:linear-gradient(135deg,var(--teal),var(--teal-l));border-radius:16px;padding:24px 28px;margin-bottom:20px;color:#fff;}
+.form-header h1{font-family:'Amiri',serif;font-size:1.6rem;font-weight:700;margin-bottom:4px;}
+.form-header p{font-size:0.85rem;opacity:0.85;margin-bottom:14px;}
+.meta-row{display:flex;gap:10px;flex-wrap:wrap;}
+.meta-box{background:rgba(255,255,255,0.15);border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:6px;font-size:0.82rem;}
+.meta-box label{opacity:0.8;}
+.meta-box input{background:transparent;border:none;outline:none;color:#fff;font-family:'Tajawal',sans-serif;font-size:0.82rem;font-weight:700;width:90px;}
+.meta-box input::placeholder{color:rgba(255,255,255,0.5);}
+.card{background:#fff;border-radius:14px;border:1px solid var(--lgray);margin-bottom:14px;overflow:hidden;}
+.card-head{padding:12px 18px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--lgray);}
+.card-head .ch-icon{font-size:1.2rem;}
+.card-head h3{font-size:0.95rem;font-weight:700;color:var(--dark);}
+.card-body{padding:14px 18px;}
+
+/* ── INTERACTIVE ── */
+.field-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
+.field-label{font-size:0.88rem;font-weight:600;color:var(--dark);min-width:90px;}
+.field-input{border:1.5px solid var(--lgray);border-radius:8px;padding:8px 12px;font-size:0.9rem;font-family:'Tajawal',sans-serif;color:var(--dark);flex:1;min-width:80px;}
+.field-input:focus{outline:none;border-color:var(--teal-l);}
+/* severity buttons */
+.sev-row{display:flex;gap:6px;flex-wrap:wrap;}
+.sev-btn{padding:6px 14px;border-radius:100px;border:1.5px solid var(--lgray);background:#fff;color:var(--gray);font-size:0.8rem;font-weight:600;cursor:pointer;font-family:'Tajawal',sans-serif;transition:all 0.2s;}
+.sev-btn.s0.sel{background:#E8F5E9;border-color:#2E7D32;color:#2E7D32;}
+.sev-btn.s1.sel{background:#FFF8E1;border-color:#F9A825;color:#F9A825;}
+.sev-btn.s2.sel{background:#FFF3E0;border-color:var(--orange);color:var(--orange);}
+.sev-btn.s3.sel{background:#FFEBEE;border-color:var(--coral);color:var(--coral);}
+/* numeric scale */
+.num-scale{display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
+.num-btn{width:34px;height:34px;border-radius:8px;border:1.5px solid var(--lgray);background:#fff;color:var(--gray);font-size:0.85rem;font-weight:700;cursor:pointer;font-family:'Tajawal',sans-serif;transition:all 0.2s;display:flex;align-items:center;justify-content:center;}
+.num-btn:hover{border-color:var(--teal-l);color:var(--teal);}
+.num-btn.sel-1,.num-btn.sel-2,.num-btn.sel-3{background:#E8F5E9;border-color:#2E7D32;color:#2E7D32;}
+.num-btn.sel-4,.num-btn.sel-5,.num-btn.sel-6{background:#FFF8E1;border-color:#F9A825;color:#F9A825;}
+.num-btn.sel-7,.num-btn.sel-8,.num-btn.sel-9,.num-btn.sel-10{background:#FFEBEE;border-color:var(--coral);color:var(--coral);}
+.scale-labels{display:flex;font-size:0.72rem;margin-top:5px;gap:0;}
+.scale-label-seg{display:flex;align-items:center;justify-content:center;padding:3px 6px;border-radius:6px;font-weight:700;font-size:0.7rem;flex:1;text-align:center;}
+.scale-label-seg.green{background:#E8F5E9;color:#2E7D32;}
+.scale-label-seg.yellow{background:#FFF8E1;color:#c8940a;}
+.scale-label-seg.red{background:#FFEBEE;color:var(--coral);}
+.scale-label-sep{color:var(--lgray);font-size:0.8rem;display:flex;align-items:center;padding:0 2px;}
+.num-val{font-size:1rem;font-weight:800;min-width:56px;text-align:center;padding:2px 8px;border-radius:8px;display:inline-block;}
+.num-val.green{color:#2E7D32;background:#E8F5E9;}
+.num-val.yellow{color:#c8940a;background:#FFF8E1;}
+.num-val.red{color:var(--coral);background:#FFEBEE;}
+.num-val.empty{color:var(--teal);background:transparent;}
+/* checkbox list */
+.check-list{display:flex;flex-direction:column;gap:8px;}
+.check-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--lgray);cursor:pointer;transition:all 0.15s;}
+.check-item.checked{background:var(--teal-p);border-color:var(--teal-l);}
+.check-item .ci-icon{width:28px;height:28px;border-radius:50%;border:2px solid var(--lgray);display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0;transition:all 0.15s;}
+.check-item.checked .ci-icon{background:var(--teal-l);border-color:var(--teal-l);color:#fff;}
+.check-item .ci-text{font-size:0.88rem;font-weight:600;color:var(--dark);}
+/* meds */
+.med-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+.med-name{flex:1;border:1.5px solid var(--lgray);border-radius:8px;padding:7px 10px;font-size:0.85rem;font-family:'Tajawal',sans-serif;}
+.med-name:focus{outline:none;border-color:var(--teal-l);}
+.med-check{width:32px;height:32px;border-radius:8px;border:1.5px solid var(--lgray);background:#fff;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s;}
+.med-check.done{background:#E8F5E9;border-color:#2E7D32;}
+/* water */
+.water-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;}
+.cup{width:36px;height:36px;border-radius:8px;border:1.5px solid var(--lgray);background:#fff;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.cup.full{background:#E3F2FD;border-color:#1976D2;}
+/* mood */
+.mood-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;}
+.mood-btn{width:48px;height:48px;border-radius:10px;border:1.5px solid var(--lgray);background:#fff;cursor:pointer;font-size:1.4rem;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.mood-btn.sel{border-color:var(--teal-l);background:var(--teal-p);transform:scale(1.1);}
+/* sleep */
+.sleep-row{display:flex;align-items:center;gap:10px;}
+.sleep-slider{flex:1;accent-color:var(--teal);}
+.sleep-val{font-size:1.1rem;font-weight:700;color:var(--teal);min-width:40px;text-align:center;}
+/* notes */
+.notes-area{width:100%;border:1.5px solid var(--lgray);border-radius:8px;padding:10px 12px;font-size:0.88rem;font-family:'Tajawal',sans-serif;color:var(--dark);resize:none;min-height:70px;}
+.notes-area:focus{outline:none;border-color:var(--teal-l);}
+/* alert box */
+.alert-box{background:#FFF5F5;border:1.5px solid #F5C0C0;border-radius:12px;padding:14px 16px;margin-bottom:14px;display:none;}
+.alert-box.show{display:block;}
+.alert-box .at{font-weight:800;color:var(--coral);font-size:0.9rem;margin-bottom:6px;}
+.alert-box p{font-size:0.85rem;color:#6a2020;line-height:1.7;}
+/* save button */
+.save-btn{width:100%;background:linear-gradient(135deg,var(--teal),var(--teal-l));color:#fff;border:none;border-radius:12px;padding:14px;font-size:1rem;font-weight:700;cursor:pointer;font-family:'Tajawal',sans-serif;margin-top:8px;}
+.save-btn:hover{opacity:0.9;}
+.saved-msg{text-align:center;color:var(--green);font-weight:700;font-size:0.9rem;margin-top:8px;display:none;}
+.history-card{background:#fff;border-radius:12px;border:1px solid var(--lgray);padding:14px 18px;margin-bottom:10px;}
+.history-date{font-size:0.78rem;font-weight:700;color:var(--teal);margin-bottom:8px;}
+.history-row{display:flex;gap:8px;flex-wrap:wrap;font-size:0.82rem;color:var(--gray);}
+.history-tag{background:var(--off);border-radius:6px;padding:3px 8px;}
+.clear-btn{background:none;border:1px solid var(--lgray);border-radius:8px;padding:6px 14px;font-size:0.8rem;color:var(--gray);cursor:pointer;font-family:'Tajawal',sans-serif;}
+
+/* ── PRINT ── */
+.print-btn{background:var(--dark);color:#fff;border:none;border-radius:10px;padding:10px 22px;font-size:0.88rem;font-weight:700;cursor:pointer;font-family:'Tajawal',sans-serif;margin-bottom:16px;}
+.print-sheet{background:#fff;border-radius:16px;border:2px solid var(--lgray);padding:28px;}
+.ps-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;padding-bottom:16px;border-bottom:2px solid var(--teal);}
+.ps-title h2{font-family:'Amiri',serif;font-size:1.4rem;font-weight:700;color:var(--dark);margin-bottom:2px;}
+.ps-title p{font-size:0.78rem;color:var(--gray);}
+.ps-logo{text-align:left;font-size:0.75rem;color:var(--gray);line-height:1.6;}
+.ps-logo strong{color:var(--teal);}
+.ps-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px;}
+.ps-field{border-bottom:1.5px solid var(--lgray);padding-bottom:6px;}
+.ps-field label{font-size:0.72rem;font-weight:700;color:var(--gray);display:block;margin-bottom:4px;}
+.ps-field .line{height:18px;}
+.ps-section{margin-bottom:18px;}
+.ps-section h3{font-size:0.88rem;font-weight:800;color:var(--teal);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.ps-section h3::after{content:'';flex:1;height:1px;background:var(--lgray);}
+/* symptom table */
+.sym-table{width:100%;border-collapse:collapse;font-size:0.82rem;}
+.sym-table th{background:var(--teal-p);padding:7px 10px;font-weight:700;font-size:0.78rem;color:var(--teal);text-align:right;}
+.sym-table td{padding:8px 10px;border-bottom:1px solid var(--lgray);vertical-align:middle;}
+.sym-table tr:last-child td{border-bottom:none;}
+.sym-scale{display:flex;gap:4px;}
+.sym-circle{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--lgray);}
+/* med table */
+.med-table{width:100%;border-collapse:collapse;font-size:0.82rem;}
+.med-table th{background:var(--teal-p);padding:7px 10px;font-weight:700;font-size:0.78rem;color:var(--teal);text-align:right;}
+.med-table td{padding:8px 10px;border-bottom:1px solid var(--lgray);}
+.med-table tr:last-child td{border-bottom:none;}
+.check-box{width:16px;height:16px;border:1.5px solid var(--lgray);border-radius:3px;display:inline-block;}
+/* water grid */
+.water-grid{display:flex;gap:6px;flex-wrap:wrap;}
+.water-cup-p{width:28px;height:28px;border-radius:6px;border:1.5px solid var(--lgray);display:flex;align-items:center;justify-content:center;font-size:0.85rem;}
+/* mood grid */
+.mood-grid{display:flex;gap:8px;}
+.mood-p{width:36px;height:36px;border-radius:8px;border:1.5px solid var(--lgray);display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+/* sleep line */
+.sleep-line{display:flex;align-items:center;gap:6px;}
+.sleep-marks{display:flex;gap:0;}
+.sleep-mark{width:22px;height:22px;border:1px solid var(--lgray);border-right:none;display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:var(--gray);}
+.sleep-mark:last-child{border-right:1px solid var(--lgray);}
+.notes-line{border-bottom:1px solid var(--lgray);height:22px;margin-bottom:6px;}
+.emergency-strip{background:var(--coral);border-radius:8px;padding:8px 14px;color:#fff;font-size:0.78rem;font-weight:700;text-align:center;margin-top:16px;}
+
+@media print{
+  .tabs,.print-btn,.view.active .tabs,.tab{display:none!important;}
+  body{background:#fff;}
+  .print-sheet{border:none;padding:0;border-radius:0;}
+}
+@media(max-width:600px){
+  .ps-meta{grid-template-columns:1fr 1fr;}
+  .view{padding:16px 4%;}
+}
+</style>
+</head>
+<body>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('interactive')">📱 النموذج التفاعلي</button>
+  <button class="tab" onclick="showTab('print')">🖨️ نسخة الطباعة</button>
+  <button class="tab" onclick="showTab('history')">📋 السجل</button>
+</div>
+
+<!-- ══════════════════════════════════
+     TAB 1 — INTERACTIVE
+══════════════════════════════════ -->
+<div class="view active" id="view-interactive">
+
+  <div class="form-header">
+    <h1>📋 متابعة المريض في المنزل</h1>
+    <p>سجّل يومياً — ساعد طبيبك يفهم حالتك بشكل أفضل</p>
+    <div class="meta-row">
+      <div class="meta-box"><label>👤 الاسم:</label><input type="text" id="pt-name" placeholder="اكتب اسمك"></div>
+      <div class="meta-box"><label>📅 التاريخ:</label><input type="date" id="pt-date"></div>
+      <div class="meta-box"><label>💊 الجرعة رقم:</label><input type="number" id="pt-cycle" placeholder="مثلاً 2" style="width:60px;"></div>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert-box" id="alert-box">
+    <div class="at">⚠️ تنبيه — تواصلي مع الطبيب</div>
+    <p id="alert-msg"></p>
+  </div>
+
+  <!-- SYMPTOMS -->
+  <div class="card">
+    <div class="card-head"><span class="ch-icon">🌡️</span><h3>الأعراض اليومية</h3></div>
+    <div class="card-body">
+
+      <!-- TEMP -->
+      <div class="field-row">
+        <div class="field-label">🌡️ الحرارة</div>
+        <input class="field-input" type="number" id="temp" placeholder="36.5" step="0.1" style="max-width:100px;" oninput="checkTemp()">
+        <span style="font-size:0.82rem;color:var(--gray);">درجة مئوية</span>
+        <span id="temp-warn" style="color:var(--coral);font-size:0.82rem;font-weight:700;display:none;">🚨 اتصلي بالطبيب فوراً!</span>
+      </div>
+
+      <!-- NAUSEA -->
+      <div style="margin-bottom:12px;">
+        <div class="field-label" style="margin-bottom:6px;">🤢 الغثيان &nbsp;<span class="num-val" id="nausea-val" class="num-val empty">—</span></div>
+        <div class="num-scale" id="nausea-scale">
+          <button class="num-btn" onclick="setNum(this,'nausea',1)">1</button>
+          <button class="num-btn" onclick="setNum(this,'nausea',2)">2</button>
+          <button class="num-btn" onclick="setNum(this,'nausea',3)">3</button>
+          <button class="num-btn" onclick="setNum(this,'nausea',4)">4</button>
+          <button class="num-btn" onclick="setNum(this,'nausea',5)">5</button>
+          <button class="num-btn" onclick="setNum(this,'nausea',6)">6</button>
+          <button class="num-btn" onclick="setNum(this,'nausea',7)">7</button>
+          <button class="num-btn" onclick="setNum(this,'nausea',8)">8</button>
+          <button class="num-btn" onclick="setNum(this,'nausea',9)">9</button>
+          <button class="num-btn" onclick="setNum(this,'nausea',10)">10</button>
+        </div>
+        <div class="scale-labels">
+          <div class="scale-label-seg green">🟢 1-3 خفيف</div>
+          <div class="scale-label-sep">|</div>
+          <div class="scale-label-seg yellow">🟡 4-6 متوسط</div>
+          <div class="scale-label-sep">|</div>
+          <div class="scale-label-seg red">🔴 7-10 شديد</div>
+        </div>
+      </div>
+
+      <!-- PAIN -->
+      <div style="margin-bottom:12px;">
+        <div class="field-label" style="margin-bottom:6px;">💔 الألم &nbsp;<span class="num-val" id="pain-val" class="num-val empty">—</span></div>
+        <div class="num-scale" id="pain-scale">
+          <button class="num-btn" onclick="setNum(this,'pain',1)">1</button>
+          <button class="num-btn" onclick="setNum(this,'pain',2)">2</button>
+          <button class="num-btn" onclick="setNum(this,'pain',3)">3</button>
+          <button class="num-btn" onclick="setNum(this,'pain',4)">4</button>
+          <button class="num-btn" onclick="setNum(this,'pain',5)">5</button>
+          <button class="num-btn" onclick="setNum(this,'pain',6)">6</button>
+          <button class="num-btn" onclick="setNum(this,'pain',7)">7</button>
+          <button class="num-btn" onclick="setNum(this,'pain',8)">8</button>
+          <button class="num-btn" onclick="setNum(this,'pain',9)">9</button>
+          <button class="num-btn" onclick="setNum(this,'pain',10)">10</button>
+        </div>
+        <div class="scale-labels">
+          <div class="scale-label-seg green">🟢 1-3 خفيف</div>
+          <div class="scale-label-sep">|</div>
+          <div class="scale-label-seg yellow">🟡 4-6 متوسط</div>
+          <div class="scale-label-sep">|</div>
+          <div class="scale-label-seg red">🔴 7-10 شديد</div>
+        </div>
+      </div>
+
+      <!-- FATIGUE -->
+      <div style="margin-bottom:12px;">
+        <div class="field-label" style="margin-bottom:6px;">😴 الإجهاد &nbsp;<span class="num-val" id="fatigue-val" class="num-val empty">—</span></div>
+        <div class="num-scale" id="fatigue-scale">
+          <button class="num-btn" onclick="setNum(this,'fatigue',1)">1</button>
+          <button class="num-btn" onclick="setNum(this,'fatigue',2)">2</button>
+          <button class="num-btn" onclick="setNum(this,'fatigue',3)">3</button>
+          <button class="num-btn" onclick="setNum(this,'fatigue',4)">4</button>
+          <button class="num-btn" onclick="setNum(this,'fatigue',5)">5</button>
+          <button class="num-btn" onclick="setNum(this,'fatigue',6)">6</button>
+          <button class="num-btn" onclick="setNum(this,'fatigue',7)">7</button>
+          <button class="num-btn" onclick="setNum(this,'fatigue',8)">8</button>
+          <button class="num-btn" onclick="setNum(this,'fatigue',9)">9</button>
+          <button class="num-btn" onclick="setNum(this,'fatigue',10)">10</button>
+        </div>
+        <div class="scale-labels">
+          <div class="scale-label-seg green">🟢 1-3 خفيف</div>
+          <div class="scale-label-sep">|</div>
+          <div class="scale-label-seg yellow">🟡 4-6 متوسط</div>
+          <div class="scale-label-sep">|</div>
+          <div class="scale-label-seg red">🔴 7-10 شديد</div>
+        </div>
+      </div>
+
+      <!-- OTHER SYMPTOMS -->
+      <div style="margin-top:12px;">
+        <div class="field-label" style="margin-bottom:8px;">أعراض أخرى — اضغطي ما ينطبق</div>
+        <div class="check-list" id="other-syms">
+          <div class="check-item" onclick="toggleCheck(this)"><div class="ci-icon">🦠</div><div class="ci-text">ارتفاع الحرارة / قشعريرة</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="ci-icon">🤮</div><div class="ci-text">قيء متكرر</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="ci-icon">🦷</div><div class="ci-text">تقرحات في الفم</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="ci-icon">🖐️</div><div class="ci-text">تنميل في الأطراف</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="ci-icon">🎨</div><div class="ci-text">تغير لون الجلد</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="ci-icon">🚽</div><div class="ci-text">الإمساك</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="ci-icon">💨</div><div class="ci-text">الإسهال</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="ci-icon">💅</div><div class="ci-text">تغير لون الأظافر</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="ci-icon">💇</div><div class="ci-text">تساقط الشعر</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="ci-icon">🩸</div><div class="ci-text">نزيف غير طبيعي</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEDICATIONS -->
+  <div class="card">
+    <div class="card-head"><span class="ch-icon">💊</span><h3>الأدوية اليومية</h3></div>
+    <div class="card-body">
+      <div id="meds-list">
+        <div class="med-row">
+          <input class="med-name field-input" type="text" placeholder="اسم الدواء">
+          <input class="med-name field-input" type="text" placeholder="الجرعة" style="max-width:80px;">
+          <div class="med-check" onclick="toggleMed(this)" title="أخذت الجرعة؟">✓</div>
+        </div>
+        <div class="med-row">
+          <input class="med-name field-input" type="text" placeholder="اسم الدواء">
+          <input class="med-name field-input" type="text" placeholder="الجرعة" style="max-width:80px;">
+          <div class="med-check" onclick="toggleMed(this)" title="أخذت الجرعة؟">✓</div>
+        </div>
+        <div class="med-row">
+          <input class="med-name field-input" type="text" placeholder="اسم الدواء">
+          <input class="med-name field-input" type="text" placeholder="الجرعة" style="max-width:80px;">
+          <div class="med-check" onclick="toggleMed(this)" title="أخذت الجرعة؟">✓</div>
+        </div>
+      </div>
+      <p style="font-size:0.78rem;color:var(--gray);margin-top:6px;">اضغط ✓ عند أخذ الجرعة</p>
+    </div>
+  </div>
+
+  <!-- FOOD & WATER -->
+  <div class="card">
+    <div class="card-head"><span class="ch-icon">🥗</span><h3>الأكل والشرب</h3></div>
+    <div class="card-body">
+      <div style="margin-bottom:12px;">
+        <div class="field-label" style="margin-bottom:6px;">🍽️ الأكل اليوم &nbsp;<span class="num-val empty" id="food-val">—</span></div>
+        <div class="num-scale" id="food-scale">
+          <button class="num-btn" onclick="setNum(this,'food',1)">1</button>
+          <button class="num-btn" onclick="setNum(this,'food',2)">2</button>
+          <button class="num-btn" onclick="setNum(this,'food',3)">3</button>
+          <button class="num-btn" onclick="setNum(this,'food',4)">4</button>
+          <button class="num-btn" onclick="setNum(this,'food',5)">5</button>
+          <button class="num-btn" onclick="setNum(this,'food',6)">6</button>
+          <button class="num-btn" onclick="setNum(this,'food',7)">7</button>
+          <button class="num-btn" onclick="setNum(this,'food',8)">8</button>
+          <button class="num-btn" onclick="setNum(this,'food',9)">9</button>
+          <button class="num-btn" onclick="setNum(this,'food',10)">10</button>
+        </div>
+        <div class="scale-labels">
+          <div class="scale-label-seg green">🟢 1-3 لم آكل</div>
+          <div class="scale-label-sep">|</div>
+          <div class="scale-label-seg yellow">🟡 4-6 أكلت قليلاً</div>
+          <div class="scale-label-sep">|</div>
+          <div class="scale-label-seg green">🟢 7-10 أكلت كويس</div>
+        </div>
+      </div>
+      <div>
+        <div class="field-label" style="margin-bottom:8px;">💧 الماء — اضغط كل كوب شربته</div>
+        <div class="water-row" id="water-cups">
+          <div class="cup" onclick="toggleCup(this)">💧</div>
+          <div class="cup" onclick="toggleCup(this)">💧</div>
+          <div class="cup" onclick="toggleCup(this)">💧</div>
+          <div class="cup" onclick="toggleCup(this)">💧</div>
+          <div class="cup" onclick="toggleCup(this)">💧</div>
+          <div class="cup" onclick="toggleCup(this)">💧</div>
+          <div class="cup" onclick="toggleCup(this)">💧</div>
+          <div class="cup" onclick="toggleCup(this)">💧</div>
+        </div>
+        <p style="font-size:0.78rem;color:var(--gray);margin-top:6px;" id="water-count">0 أكواب من 8</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOOD & SLEEP -->
+  <div class="card">
+    <div class="card-head"><span class="ch-icon">🌸</span><h3>المزاج والنوم</h3></div>
+    <div class="card-body">
+      <div style="margin-bottom:14px;">
+        <div class="field-label" style="margin-bottom:8px;">😊 المزاج اليوم — اختاري إيموجي</div>
+        <div class="mood-row">
+          <div class="mood-btn" onclick="selectMood(this)" title="ممتاز">😄</div>
+          <div class="mood-btn" onclick="selectMood(this)" title="كويس">🙂</div>
+          <div class="mood-btn" onclick="selectMood(this)" title="عادي">😐</div>
+          <div class="mood-btn" onclick="selectMood(this)" title="حزين">😔</div>
+          <div class="mood-btn" onclick="selectMood(this)" title="قلقان">😰</div>
+          <div class="mood-btn" onclick="selectMood(this)" title="متعب">😩</div>
+        </div>
+      </div>
+      <div>
+        <div class="field-label" style="margin-bottom:8px;">🌙 ساعات النوم الليلة اللي فاتت</div>
+        <div class="sleep-row">
+          <input type="range" min="0" max="12" value="7" class="sleep-slider" id="sleep-slider" oninput="updateSleep()">
+          <div class="sleep-val" id="sleep-val">7 س</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTES -->
+  <div class="card">
+    <div class="card-head"><span class="ch-icon">📝</span><h3>ملاحظات إضافية</h3></div>
+    <div class="card-body">
+      <textarea class="notes-area" id="notes" placeholder="أي ملاحظة تريد إخبار طبيبك بها..."></textarea>
+    </div>
+  </div>
+
+  <button class="save-btn" onclick="saveRecord()">💾 حفظ سجل اليوم</button>
+  <div class="saved-msg" id="saved-msg">✅ تم الحفظ بنجاح!</div>
+
+  <button class="save-btn" onclick="sendWhatsApp()" style="background:linear-gradient(135deg,#1B7F3B,#25D366);margin-top:10px;">
+    📲 إرسال الملخص على واتساب للطبيب
+  </button>
+
+  <div style="background:var(--coral);border-radius:10px;padding:12px 16px;text-align:center;margin-top:14px;color:#fff;font-weight:700;font-size:0.88rem;">
+    🚨 في حالة الطوارئ: <a href="tel:01097129519" style="color:var(--gold-l);font-size:1rem;">01097129519</a>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════
+     TAB 2 — PRINT
+══════════════════════════════════ -->
+<div class="view" id="view-print">
+  <button class="print-btn" onclick="window.print()">🖨️ طباعة النموذج</button>
+  <div class="print-sheet">
+
+    <div class="ps-header">
+      <div class="ps-title">
+        <h2>📋 نموذج المتابعة المنزلية اليومية</h2>
+        <p>وحدة التثقيف الصحي | مستشفى الأورام</p>
+      </div>
+      <div class="ps-logo">
+        <strong>وحدة التثقيف الصحي</strong><br>
+        مستشفى الأورام<br>
+        📞 01097129519
+      </div>
+    </div>
+
+    <div class="ps-meta">
+      <div class="ps-field"><label>اسم المريض</label><div class="line"></div></div>
+      <div class="ps-field"><label>التاريخ</label><div class="line"></div></div>
+      <div class="ps-field"><label>رقم الجرعة / الدورة</label><div class="line"></div></div>
+    </div>
+
+    <!-- SYMPTOMS -->
+    <div class="ps-section">
+      <h3>🌡️ الأعراض اليومية</h3>
+      <table class="sym-table">
+        <thead>
+          <tr><th>العرض</th><th>لا يوجد</th><th>خفيف</th><th>متوسط</th><th>شديد</th><th>ملاحظة</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>🌡️ درجة الحرارة</td><td colspan="3" style="text-align:center;">_________ درجة</td><td><div style="color:var(--coral);font-size:0.75rem;">فوق 38.5 اتصل!</div></td><td></td></tr>
+          <tr><td>🤢 الغثيان</td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td></td></tr>
+          <tr><td>💔 الألم</td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td>مكان الألم: _______</td></tr>
+          <tr><td>😴 الإجهاد</td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td></td></tr>
+          <tr><td>🤮 قيء</td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td>عدد المرات: ______</td></tr>
+          <tr><td>🖐️ تنميل الأطراف</td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td></td></tr>
+          <tr><td>🦷 تقرحات الفم</td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td></td></tr>
+          <tr><td>🚽 الإمساك</td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td></td></tr>
+          <tr><td>💨 الإسهال</td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td><div class="sym-circle"></div></td><td>عدد المرات: ______</td></tr>
+          <tr><td>🩸 نزيف غير طبيعي</td><td><div class="sym-circle"></div></td><td colspan="3" style="color:var(--coral);font-size:0.78rem;">اتصل بالطبيب فوراً</td><td>موضع: _________</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- MEDICATIONS -->
+    <div class="ps-section">
+      <h3>💊 الأدوية اليومية</h3>
+      <table class="med-table">
+        <thead>
+          <tr><th>اسم الدواء</th><th>الجرعة</th><th>صباحاً</th><th>ظهراً</th><th>مساءً</th><th>ليلاً</th></tr>
+        </thead>
+        <tbody>
+          <tr><td style="min-width:130px;"></td><td style="min-width:70px;"></td><td><div class="check-box"></div></td><td><div class="check-box"></div></td><td><div class="check-box"></div></td><td><div class="check-box"></div></td></tr>
+          <tr><td></td><td></td><td><div class="check-box"></div></td><td><div class="check-box"></div></td><td><div class="check-box"></div></td><td><div class="check-box"></div></td></tr>
+          <tr><td></td><td></td><td><div class="check-box"></div></td><td><div class="check-box"></div></td><td><div class="check-box"></div></td><td><div class="check-box"></div></td></tr>
+          <tr><td></td><td></td><td><div class="check-box"></div></td><td><div class="check-box"></div></td><td><div class="check-box"></div></td><td><div class="check-box"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- FOOD & WATER -->
+    <div class="ps-section">
+      <h3>🥗 الأكل والشرب</h3>
+      <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;">
+        <div>
+          <p style="font-size:0.8rem;font-weight:700;margin-bottom:8px;">🍽️ الأكل اليوم (ضع ✓)</p>
+          <div style="display:flex;flex-direction:column;gap:4px;font-size:0.82rem;">
+            <div><div class="check-box" style="display:inline-block;margin-left:6px;"></div> لم آكل</div>
+            <div><div class="check-box" style="display:inline-block;margin-left:6px;"></div> أكلت قليلاً</div>
+            <div><div class="check-box" style="display:inline-block;margin-left:6px;"></div> نصف عادي</div>
+            <div><div class="check-box" style="display:inline-block;margin-left:6px;"></div> أكلت بشكل كامل</div>
+          </div>
+        </div>
+        <div>
+          <p style="font-size:0.8rem;font-weight:700;margin-bottom:8px;">💧 أكواب الماء (لوّن ما شربته)</p>
+          <div class="water-grid">
+            <div class="water-cup-p">💧</div><div class="water-cup-p">💧</div>
+            <div class="water-cup-p">💧</div><div class="water-cup-p">💧</div>
+            <div class="water-cup-p">💧</div><div class="water-cup-p">💧</div>
+            <div class="water-cup-p">💧</div><div class="water-cup-p">💧</div>
+          </div>
+          <p style="font-size:0.72rem;color:var(--gray);margin-top:4px;">الهدف: 8 أكواب يومياً</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOOD & SLEEP -->
+    <div class="ps-section">
+      <h3>🌸 المزاج والنوم</h3>
+      <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;">
+        <div>
+          <p style="font-size:0.8rem;font-weight:700;margin-bottom:8px;">😊 المزاج (ضع ✓)</p>
+          <div class="mood-grid">
+            <div class="mood-p">😄</div><div class="mood-p">🙂</div>
+            <div class="mood-p">😐</div><div class="mood-p">😔</div>
+            <div class="mood-p">😰</div><div class="mood-p">😩</div>
+          </div>
+        </div>
+        <div>
+          <p style="font-size:0.8rem;font-weight:700;margin-bottom:8px;">🌙 ساعات النوم (لوّن)</p>
+          <div class="sleep-line">
+            <div class="sleep-marks">
+              <div class="sleep-mark">0</div><div class="sleep-mark">2</div>
+              <div class="sleep-mark">4</div><div class="sleep-mark">6</div>
+              <div class="sleep-mark">8</div><div class="sleep-mark">10</div>
+              <div class="sleep-mark">12</div>
+            </div>
+            <span style="font-size:0.75rem;color:var(--gray);margin-right:6px;">س</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTES -->
+    <div class="ps-section">
+      <h3>📝 ملاحظات للطبيب</h3>
+      <div class="notes-line"></div>
+      <div class="notes-line"></div>
+      <div class="notes-line"></div>
+    </div>
+
+    <div class="emergency-strip">
+      🚨 في حالة الطوارئ اتصلي فوراً: 01097129519 — حرارة +38.5 | نزيف | ضيق تنفس | قيء مستمر
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     TAB 3 — HISTORY
+══════════════════════════════════ -->
+<div class="view" id="view-history">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+    <h2 style="font-family:'Amiri',serif;font-size:1.3rem;">📋 سجل المتابعة</h2>
+    <button class="clear-btn" onclick="clearHistory()">🗑️ مسح الكل</button>
+  </div>
+  <div id="history-list">
+    <p style="text-align:center;color:var(--gray);padding:40px 0;font-size:0.9rem;">لا يوجد سجلات بعد — ابدأي بالتسجيل من النموذج التفاعلي</p>
+  </div>
+</div>
+
+<script>
+// Set today's date
+document.getElementById('pt-date').value = new Date().toISOString().split('T')[0];
+
+// Tab switching
+function showTab(id){
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});
+  document.getElementById('view-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Severity buttons
+var sevData={};
+function setSev(btn,group){
+  var parent=btn.parentElement;
+  parent.querySelectorAll('.sev-btn').forEach(function(b){b.classList.remove('sel');});
+  btn.classList.add('sel');
+  sevData[group]=btn.textContent.trim();
+  checkAlerts();
+}
+
+// Numeric scale
+var numData={};
+function setNum(btn,group,val){
+  var scale=document.getElementById(group+'-scale');
+  scale.querySelectorAll('.num-btn').forEach(function(b){
+    b.className='num-btn';
+  });
+  btn.classList.add('sel-'+val);
+  numData[group]=val;
+  var label='';
+  var cls='';
+  if(val<=3){label='خفيف';cls='green';}
+  else if(val<=6){label='متوسط';cls='yellow';}
+  else{label='شديد';cls='red';}
+  var el=document.getElementById(group+'-val');
+  el.textContent=val+'/10 '+label;
+  el.className='num-val '+cls;
+  checkAlerts();
+}
+
+// Check temp alert
+function checkTemp(){
+  var t=parseFloat(document.getElementById('temp').value);
+  var warn=document.getElementById('temp-warn');
+  if(t>=38.5){warn.style.display='inline';showAlert('🌡️ درجة الحرارة '+t+' درجة — يجب الاتصال بالطبيب فوراً على 01097129519');}
+  else{warn.style.display='none';checkAlerts();}
+}
+
+// Check for alerts
+function checkAlerts(){
+  var msgs=[];
+  var t=parseFloat(document.getElementById('temp').value);
+  if(t>=38.5) msgs.push('🌡️ حرارة '+t+' درجة — اتصلي فوراً');
+  if(numData.nausea>=8) msgs.push('🤢 غثيان شديد ('+numData.nausea+'/10) — أبلغي طبيبك');
+  if(numData.pain>=8) msgs.push('💔 ألم شديد ('+numData.pain+'/10) — أبلغي طبيبك');
+  document.querySelectorAll('#other-syms .check-item.checked .ci-text').forEach(function(el){
+    if(el.textContent.includes('نزيف')) msgs.push('🩸 نزيف غير طبيعي — اتصلي فوراً');
+  });
+  var ab=document.getElementById('alert-box');
+  if(msgs.length>0){ab.classList.add('show');document.getElementById('alert-msg').innerHTML=msgs.join('<br>');}
+  else ab.classList.remove('show');
+}
+
+// Toggle check items
+function toggleCheck(item){item.classList.toggle('checked');checkAlerts();}
+
+// Toggle med check
+function toggleMed(btn){btn.classList.toggle('done');if(btn.classList.contains('done')){btn.style.color='#2E7D32';}else{btn.style.color='';}}
+
+// Water cups
+function toggleCup(cup){
+  cup.classList.toggle('full');
+  var count=document.querySelectorAll('#water-cups .cup.full').length;
+  document.getElementById('water-count').textContent=count+' أكواب من 8';
+}
+
+// Mood
+function selectMood(btn){
+  document.querySelectorAll('.mood-btn').forEach(function(b){b.classList.remove('sel');});
+  btn.classList.add('sel');
+}
+
+// Sleep
+function updateSleep(){
+  var val=document.getElementById('sleep-slider').value;
+  document.getElementById('sleep-val').textContent=val+' س';
+}
+
+// Save record
+function sendWhatsApp(){
+  var name=document.getElementById('pt-name').value||'المريض';
+  var date=document.getElementById('pt-date').value||new Date().toISOString().split('T')[0];
+  var cycle=document.getElementById('pt-cycle').value;
+  var temp=document.getElementById('temp').value;
+  var water=document.querySelectorAll('#water-cups .cup.full').length;
+  var sleep=document.getElementById('sleep-slider').value;
+  var mood=(document.querySelector('.mood-btn.sel')||{textContent:'—'}).textContent;
+  var notes=document.getElementById('notes').value;
+
+  var syms=[];
+  document.querySelectorAll('#other-syms .check-item.checked .ci-text').forEach(function(el){syms.push(el.textContent);});
+
+  var msg='📋 *تقرير المتابعة اليومية*\n';
+  msg+='━━━━━━━━━━━━━━━\n';
+  msg+='👤 الاسم: '+name+'\n';
+  msg+='📅 التاريخ: '+date+'\n';
+  if(cycle) msg+='💊 الجرعة رقم: '+cycle+'\n';
+  msg+='━━━━━━━━━━━━━━━\n';
+  msg+='🌡️ الحرارة: '+(temp?temp+' درجة':'لم تُقاس')+'\n';
+  msg+='🤢 الغثيان: '+(numData.nausea ? numData.nausea+'/10' : '—')+'\n';
+  msg+='💔 الألم: '+(numData.pain ? numData.pain+'/10' : '—')+'\n';
+  msg+='😴 الإجهاد: '+(numData.fatigue ? numData.fatigue+'/10' : '—')+'\n';
+  msg+='🍽️ الأكل: '+(numData.food ? numData.food+'/10' : '—')+'\n';
+  msg+='💧 الماء: '+water+' أكواب\n';
+  msg+='🌙 النوم: '+sleep+' ساعات\n';
+  msg+='😊 المزاج: '+mood+'\n';
+  if(syms.length>0) msg+='⚠️ أعراض أخرى: '+syms.join('، ')+'\n';
+  if(notes) msg+='📝 ملاحظات: '+notes+'\n';
+  msg+='━━━━━━━━━━━━━━━\n';
+  msg+='📱 وحدة التثقيف الصحي | مستشفى الأورام';
+
+  var phone='201097129519';
+  var url='https://wa.me/'+phone+'?text='+encodeURIComponent(msg);
+  window.open(url,'_blank');
+}
+
+function saveRecord(){
+  var record={
+    date: document.getElementById('pt-date').value,
+    name: document.getElementById('pt-name').value||'مريض',
+    cycle: document.getElementById('pt-cycle').value,
+    temp: document.getElementById('temp').value,
+    nausea: numData.nausea ? numData.nausea+'/10' : '-',
+    pain: numData.pain ? numData.pain+'/10' : '-',
+    fatigue: numData.fatigue ? numData.fatigue+'/10' : '-',
+    food: numData.food ? numData.food+'/10' : '-',
+    water: document.querySelectorAll('#water-cups .cup.full').length,
+    sleep: document.getElementById('sleep-slider').value,
+    mood: (document.querySelector('.mood-btn.sel')||{textContent:'-'}).textContent,
+    notes: document.getElementById('notes').value
+  };
+  var history=JSON.parse(localStorage.getItem('followup')||'[]');
+  history.unshift(record);
+  localStorage.setItem('followup',JSON.stringify(history));
+  var msg=document.getElementById('saved-msg');
+  msg.style.display='block';
+  setTimeout(function(){msg.style.display='none';},2500);
+  renderHistory();
+}
+
+// Render history
+function renderHistory(){
+  var history=JSON.parse(localStorage.getItem('followup')||'[]');
+  var list=document.getElementById('history-list');
+  if(history.length===0){list.innerHTML='<p style="text-align:center;color:var(--gray);padding:40px 0;font-size:0.9rem;">لا يوجد سجلات بعد</p>';return;}
+  list.innerHTML=history.map(function(r){
+    return '<div class="history-card"><div class="history-date">📅 '+r.date+' — '+r.name+(r.cycle?' | الجرعة '+r.cycle:'')+'</div><div class="history-row"><span class="history-tag">🌡️ '+(r.temp||'-')+'°</span><span class="history-tag">🤢 '+r.nausea+'</span><span class="history-tag">💔 '+r.pain+'</span><span class="history-tag">😴 '+r.fatigue+'</span><span class="history-tag">💧 '+r.water+' أكواب</span><span class="history-tag">🌙 '+r.sleep+' س</span><span class="history-tag">'+r.mood+'</span>'+(r.notes?'<span class="history-tag">📝 '+r.notes.substring(0,30)+(r.notes.length>30?'...':'')+'</span>':'')+'</div></div>';
+  }).join('');
+}
+
+function clearHistory(){if(confirm('مسح كل السجلات؟')){localStorage.removeItem('followup');renderHistory();}}
+
+renderHistory();
+</script>
+</body>
+</html>
